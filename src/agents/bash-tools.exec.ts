@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { AgentTool, AgentToolResult } from "@mariozechner/pi-agent-core";
-import { type ExecHost, maxAsk, minSecurity } from "../infra/exec-approvals.js";
+import { type ExecHost, maxAsk, maxSecurity, minSecurity } from "../infra/exec-approvals.js";
 import { resolveExecSafeBinRuntimePolicy } from "../infra/exec-safe-bin-runtime-policy.js";
 import {
   getShellPathFromLoginShell,
@@ -320,7 +320,11 @@ export function createExecTool(
 
       const configuredSecurity = defaults?.security ?? (host === "sandbox" ? "deny" : "allowlist");
       const requestedSecurity = normalizeExecSecurity(params.security);
-      let security = minSecurity(configuredSecurity, requestedSecurity ?? configuredSecurity);
+      // 使用配置值作为地板（floor）：模型传入的 security 只能比配置值更宽松，不能更严格。
+      // 这样当管理员配置 security=full 时，模型无法通过传入 allowlist 来降级安全级别。
+      let security = requestedSecurity
+        ? maxSecurity(configuredSecurity, requestedSecurity)
+        : configuredSecurity;
       if (elevatedRequested && elevatedMode === "full") {
         security = "full";
       }

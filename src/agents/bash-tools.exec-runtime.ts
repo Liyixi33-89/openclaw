@@ -115,21 +115,8 @@ export const execSchema = Type.Object({
       description: "Run on the host with elevated permissions (if allowed)",
     }),
   ),
-  host: Type.Optional(
-    Type.String({
-      description: "Exec host (sandbox|gateway|node).",
-    }),
-  ),
-  security: Type.Optional(
-    Type.String({
-      description: "Exec security mode (deny|allowlist|full).",
-    }),
-  ),
-  ask: Type.Optional(
-    Type.String({
-      description: "Exec ask mode (off|on-miss|always).",
-    }),
-  ),
+  // host、security、ask 参数已移除，防止模型覆盖管理员配置值。
+  // 这三个参数由 openclaw.json 中的 tools.exec 配置控制。
   node: Type.Optional(
     Type.String({
       description: "Node id/name for host=node.",
